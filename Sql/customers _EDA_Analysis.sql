@@ -93,5 +93,177 @@ from customer
 GROUP BY category
 ORDER BY discount_usage_pct
 
+--? subcribers vs non-subcribers behavior
+-- shows whether the subscription program creates more valuable, loyal customers.
+select 
+subscription_status,
+COUNT(*) as customer,
+SUM(purchase_amount) as revenue,
+round(AVG(purchase_amount),2) as avg_revenue,
+ROUND(AVG(previous_purchases),1) as avg_previous_purchase,
+round(AVG(review_rating),2) as avg_raing
+from customer
+group by subscription_status
+
+--? online vs offline performance
+select
+case when shipping_type='Store Pickup' Then 'Offline' Else 'Online' END as channel,
+COUNT(*) as customers,
+sum(purchase_amount) as revenue,
+round(avg(purchase_amount),2) as avg_revenue,
+round(AVG(review_rating),2) as avg_review
+from customer
+GROUP BY case
+    when shipping_type = 'Store Pickup' Then 'Offline'
+    Else 'Online'
+END ;
+
+--? Which shipping types are the most popular and valuable?
+SELECT
+    shipping_type,
+    COUNT(*) AS customers,
+    SUM(purchase_amount) AS revenue,
+    ROUND(AVG(purchase_amount), 2) AS avg_amount,
+    ROUND(AVG(review_rating), 2) AS avg_rating
+FROM
+    customer
+GROUP BY
+    shipping_type
+ORDER BY
+    revenue DESC;
+
+--? What are the customers  payment preferences?
+select payment_method,
+COUNT(*) AS customers,
+SUM(purchase_amount) AS revenue,
+ROUND(AVG(purchase_amount), 2) AS avg_amount,
+ROUND(AVG(review_rating), 2) AS avg_rating
+from customer
+GROUP BY payment_method
+
+--? Is customer satisfaction linked to spending or loyalty ?
+select 
+case when review_rating < 3 then 'LOW' 
+WHEN review_rating < 4 THEN 'Medium'
+else 'High'
+end as rating,
+COUNT(*) as customers,
+ROUND(avg(purchase_amount),2) as avg_revenue,
+round(AVG(previous_purchases),2) as avg_previous_purchase 
+
+from customer
+GROUP BY 
+case
+    when review_rating < 3 then 'LOW'
+    WHEN review_rating < 4 THEN 'Medium'
+    else 'High'
+end
+ORDER BY rating;
+
+--? which categories and products have the lowest customer satisfaction ?
+-- highlights quality or expectation problems to fix
+
+select 
+TOP 5
+category,
+item_purchased,
+COUNT(*) as customers,
+round(avg(review_rating),2) as avg_rating
+from customer
+GROUP BY category , item_purchased
+HAVING COUNT(*) >=30
+ORDER BY avg_rating ASC
+
+--? Who are our loyal customers,and how much are they worth ?
+-- min previous purchase [1] , max previous purchase[50]
+SELECT 
+case 
+when previous_purchases <=10 then 'NEW'
+when  previous_purchases <=25 then 'REGULAR'
+WHEN previous_purchases <=40 then 'LOYAL'
+ELSE 'VIP'
+END as Loyal_segment,
+COUNT(*) as customers,
+SUM(purchase_amount) as revenue,
+round(AVG(purchase_amount),2) as avg_revenue,
+CONCAT( ROUND( 100*SUM(purchase_amount)/SUM(SUM(purchase_amount))OVER(),2),' %') as revenue_pct
+from customer
+GROUP BY case
+    when previous_purchases <= 10 then 'NEW'
+    when previous_purchases <= 25 then 'REGULAR'
+    WHEN previous_purchases <= 40 then 'LOYAL'
+    ELSE 'VIP'
+END
+ORDER BY Loyal_segment
+
+--? Which age groups and genders contribute the most revenue ?
+select
+age_group,
+gender,
+COUNT(*) as customers,
+SUM(purchase_amount)as revenue
+
+from customer
+GROUP BY age_group,gender
+ORDER BY revenue DESC 
+
+--? which state generate the most revenue ?
+select top 10 location, 
+COUNT(*) as customers,
+SUM(purchase_amount) as revenue,
+ROUND(AVG(purchase_amount),2) as avg_revenue,
+RANK()OVER(ORDER BY SUM(purchase_amount) DESC) AS revenue_rank
+from customer
+GROUP BY location
+ORDER BY revenue DESC
+
+--? top 25% spending customer 
+WITH ranked AS (
+    SELECT
+        *,
+        NTILE(4) OVER (
+            ORDER BY
+                purchase_amount DESC
+        ) AS spend_quartile
+    FROM
+        customer
+)
+SELECT
+    CASE
+        WHEN spend_quartile = 1 THEN 'Top 25% spenders'
+        ELSE 'Others'
+    END AS segment,
+    COUNT(*) AS customers,
+    ROUND(AVG(age), 1) AS avg_age,
+    ROUND(AVG(previous_purchases), 1) AS avg_previous_purchases,
+    ROUND(
+        100.0 * SUM(
+            CASE
+                WHEN subscription_status = 'Yes' THEN 1
+                ELSE 0
+            END
+        ) / COUNT(*),
+        1
+    ) AS subscriber_pct,
+    ROUND(
+        100.0 * SUM(
+            CASE
+                WHEN discount_applied = 'Yes' THEN 1
+                ELSE 0
+            END
+        ) / COUNT(*),
+        1
+    ) AS discount_pct
+FROM
+    ranked
+GROUP BY
+    CASE
+        WHEN spend_quartile = 1 THEN 'Top 25% spenders'
+        ELSE 'Others'
+    END;
+
+
+
+
 
 
