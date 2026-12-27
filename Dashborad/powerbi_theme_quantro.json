@@ -1,0 +1,25 @@
+{
+  "name": "Retail Dark Orange",
+  "dataColors": ["#F79009","#161616","#FFC53D","#BDBDBD","#E8650A","#7A7A7A","#FFD98A","#3A3A3A"],
+  "background": "#F5F5F5",
+  "foreground": "#161616",
+  "tableAccent": "#F79009",
+  "good": "#1F9D62",
+  "neutral": "#FFC53D",
+  "bad": "#D64545",
+  "textClasses": {
+    "title": {"fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#161616"},
+    "label": {"fontFace": "Segoe UI", "fontSize": 10, "color": "#7A7A7A"},
+    "callout": {"fontFace": "Segoe UI Semibold", "fontSize": 28, "color": "#161616"}
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{"show": true, "color": {"solid": {"color": "#F5F5F5"}}, "transparency": 0}],
+        "border": [{"show": true, "color": {"solid": {"color": "#F5F5F5"}}, "radius": 18}],
+        "title": [{"show": true, "fontColor": {"solid": {"color": "#161616"}}, "fontSize": 12, "fontFamily": "Segoe UI Semibold"}],
+        "visualHeader": [{"show": false}]
+      }
+    }
+  }
+}
